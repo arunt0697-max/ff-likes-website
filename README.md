@@ -1,24 +1,29 @@
-# FF Likes Pro
+# FF Profile
 
-A mobile-friendly Free Fire likes-request portal built as a school project with Cloudflare Pages Functions.
+A mobile-friendly Free Fire public-profile lookup built with Cloudflare Pages Functions.
 
-## Features
-- UID and region form with client and server validation
-- Server-side request endpoint at `POST /api/likes`
-- Clear provider-unavailable response until an authorized provider is configured
-- No game passwords, guest credentials, session cookies, or player tokens collected
-- No fake delivery confirmations
+## What works
+- UID and region validation in the browser and server.
+- Server-side profile lookup through the Free Fire Community API `/info` endpoint.
+- Displays the nickname, level, existing likes, ranks, and guild details returned by the provider.
+- Keeps the provider API key on the server.
+- Handles missing configuration, invalid UIDs, missing profiles, provider errors, timeouts, and rate limits with clear messages.
+
+## Cloudflare Pages setup
+1. Open the Cloudflare dashboard and select your Pages project connected to this repository.
+2. Open **Settings → Variables and Secrets**.
+3. Add a secret named `FFC_API_KEY` with the API key issued by the Free Fire Community API provider.
+4. Save the setting and trigger a new deployment so the Pages Function receives it.
+5. Open the deployed site and test with a valid UID and matching region.
+
+Do not put the API key in `index.html`, GitHub, or a message/chat. The function reads it from `env.FFC_API_KEY`.
+
+## Region mapping
+The provider documents three regions: `sg`, `ind`, and `br`. Its SG region includes Bangladesh, Pakistan, and several Southeast Asian/Middle East regions. India uses `ind`; Brazil, North America, and LATAM use `br`.
+
+## Important limits
+This is a read-only profile lookup. It can show the existing likes value returned by the provider, but it cannot add likes, diamonds, or items to a game account. The community API is independent and is not affiliated with Garena. Provider uptime, coverage, and quotas are outside this project's control.
 
 ## Deploy
-1. Connect this repository to Cloudflare Pages.
-2. Use the repository root as the build directory.
-3. No build command is required for this static HTML + Pages Functions project.
-4. Deploy. The `functions/api/likes.js` route is deployed as `/api/likes`.
+Use the repository root as the Cloudflare Pages build directory. No build command is required. Cloudflare Pages automatically deploys `functions/api/profile.js` as `/api/profile`.
 
-## Provider integration
-The API route intentionally returns HTTP 503 until an authorized provider and its documented integration method are reviewed and configured. Keep provider secrets out of browser JavaScript and GitHub. Use Cloudflare Pages environment variables/secrets for legitimate server-side credentials.
-
-This project does not claim to add in-game likes unless a provider's verified response confirms delivery.
-
-## Disclaimer
-Independent educational project. Not affiliated with or endorsed by Garena.
